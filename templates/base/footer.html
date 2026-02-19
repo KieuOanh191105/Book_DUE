@@ -1,0 +1,32 @@
+{% load static %}
+<footer class="bg-gray-900 text-white py-12 px-4 mt-16">
+    <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+                <div class="flex items-center space-x-2 mb-4">
+                    <i class="fas fa-graduation-cap text-due-secondary text-2xl"></i>
+                    <span class="font-bold text-xl">DUE Micro-Jobs</span>
+                </div>
+                <p class="text-gray-400">Sàn kết nối dịch vụ vi mô dành riêng cho sinh viên Đại học Kinh tế</p>
+            </div>
+            <div>
+                <h3 class="font-semibold text-lg mb-4">Liên Kết Nhanh</h3>
+                <ul class="space-y-2 text-gray-400">
+                    <li><a href="{% url 'jobs:home' %}" class="hover:text-due-secondary transition">Trang chủ</a></li>
+                    <li><a href="{% url 'jobs:job_list' %}" class="hover:text-due-secondary transition">Tìm việc</a></li>
+                    <li><a href="{% url 'jobs:job_create' %}" class="hover:text-due-secondary transition">Đăng tin</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="font-semibold text-lg mb-4">Liên Hệ</h3>
+                <ul class="space-y-2 text-gray-400">
+                    <li><i class="fas fa-envelope mr-2"></i>support@due.edu.vn</li>
+                    <li><i class="fas fa-phone mr-2"></i>090-xxx-xxxx</li>
+                </ul>
+            </div>
+        </div>
+        <div class="border-t border-gray-800 mt-10 pt-8 text-center text-gray-400">
+            <p>&copy; {% now "Y" %} DUE Micro-Jobs Platform. All rights reserved.</p>
+        </div>
+    </div>
+</footer>

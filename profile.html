@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ Sơ Sinh Viên - DUE Micro-Jobs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        due: {
+                            primary: '#005A9C',
+                            secondary: '#F37021',
+                            success: '#009639',
+                            background: '#F3F4F6',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 90, 156, 0.15);
+        }
+        .verified-badge {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body class="bg-due-background min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-graduation-cap text-due-primary text-2xl"></i>
+                    <a href="index.html" class="text-due-primary font-bold text-xl hover:opacity-80">DUE Micro-Jobs</a>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-gray-600 hover:text-due-secondary transition">Trang chủ</a>
+                    <a href="jobs.html" class="text-gray-600 hover:text-due-secondary transition">Tìm việc</a>
+                    <a href="dashboard.html" class="text-gray-600 hover:text-due-secondary transition">Dashboard</a>
+                    <a href="post.html" class="bg-due-secondary text-white px-6 py-2 rounded-full font-medium hover:bg-orange-600 transition shadow-lg">
+                        <i class="fas fa-plus mr-2"></i>Đăng tin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Profile Header -->
+        <div class="bg-white rounded-2xl shadow-lg overflow-hidden mb-8">
+            <!-- Cover Image -->
+            <div class="h-48 bg-gradient-to-r from-due-primary to-due-secondary"></div>
+            
+            <!-- Profile Info -->
+            <div class="px-8 pb-8">
+                <div class="flex flex-col md:flex-row items-center md:items-start -mt-16">
+                    <!-- Avatar -->
+                    <div class="relative">
+                        <img id="userAvatar" src="" alt="Avatar" class="w-32 h-32 rounded-full border-4 border-white shadow-xl object-cover bg-white">
+                        ${true ? `
+                        <div class="verified-badge absolute -bottom-1 -right-1 bg-due-success text-white rounded-full p-2 shadow-lg">
+                            <i class="fas fa-check-circle text-2xl"></i>
+                        </div>
+                        ` : ''}
+                    </div>
+                    
+                    <!-- User Info -->
+                    <div class="mt-4 md:mt-0 md:ml-6 flex-1 text-center md:text-left">
+                        <div class="flex flex-col md:flex-row items-center md:items-start space-y-2 md:space-y-0 md:space-x-4">
+                            <h1 id="userName" class="text-3xl font-bold text-gray-800"></h1>
+                            <span class="bg-due-success text-white px-3 py-1 rounded-full text-sm font-medium flex items-center">
+                                <i class="fas fa-user-graduate mr-2"></i>Sinh viên DUE
+                            </span>
+                        </div>
+                        <p id="userBio" class="text-gray-600 mt-2 text-lg"></p>
+                        <div class="flex flex-wrap items-center justify-center md:justify-start gap-4 mt-3 text-gray-600">
+                            <span class="flex items-center">
+                                <i class="fas fa-id-card text-due-secondary mr-2"></i>
+                                MSSV: <span id="studentId" class="font-medium ml-1"></span>***
+                            </span>
+                            <span class="flex items-center">
+                                <i class="fas fa-envelope text-due-secondary mr-2"></i>
+                                <span id="userEmail"></span>
+                            </span>
+                            <span class="flex items-center">
+                                <i class="fas fa-phone text-due-secondary mr-2"></i>
+                                <span id="userPhone"></span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Contact Buttons -->
+                    <div class="mt-4 md:mt-0 flex flex-col gap-3">
+                        <a id="zaloButton" href="" target="_blank" 
+                            class="bg-due-success text-white px-6 py-3 rounded-xl font-semibold hover:bg-green-700 transition shadow-lg flex items-center justify-center">
+                            <i class="fas fa-phone mr-2"></i>Zalo
+                        </a>
+                        <a id="facebookButton" href="" target="_blank" 
+                            class="bg-blue-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-blue-700 transition shadow-lg flex items-center justify-center">
+                            <i class="fab fa-facebook-messenger mr-2"></i>Facebook
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: Stats & Reviews -->
+            <div class="lg:col-span-2 space-y-8">
+                <!-- Reputation Stats -->
+                <div class="bg-white rounded-2xl shadow-lg p-8">
+                    <h2 class="text-2xl font-bold text-due-primary mb-6">
+                        <i class="fas fa-star text-yellow-400 mr-2"></i>Đánh Giá & Uy Tín
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Overall Rating -->
+                        <div class="text-center">
+                            <div class="text-6xl font-bold text-due-primary mb-2" id="overallRating">0.0</div>
+                            <div class="flex items-center justify-center mb-2" id="starRating">
+                                <!-- Stars will be rendered here -->
+                            </div>
+                            <p class="text-gray-600">Dựa trên <span id="totalReviews" class="font-bold">0</span> đánh giá</p>
+                        </div>
+
+                        <!-- Rating Breakdown -->
+                        <div class="space-y-3">
+                            ${[5,4,3,2,1].map(star => `
+                            <div class="flex items-center space-x-3">
+                                <span class="text-sm text-gray-600 w-8">${star} <i class="fas fa-star text-yellow-400"></i></span>
+                                <div class="flex-1 bg-gray-200 rounded-full h-3">
+                                    <div class="bg-due-success h-3 rounded-full" style="width: ${Math.random() * 80 + 10}%"></div>
+                                </div>
+                                <span class="text-sm text-gray-600 w-12">${Math.floor(Math.random() * 20)}</span>
+                            </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reviews List -->
+                <div class="bg-white rounded-2xl shadow-lg p-8">
+                    <h2 class="text-2xl font-bold text-due-primary mb-6">
+                        <i class="fas fa-comments text-due-secondary mr-2"></i>Đánh Gán Gần Đây
+                    </h2>
+                    
+                    <div id="reviewsContainer" class="space-y-6">
+                        <!-- Reviews will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Portfolio / Completed Jobs -->
+                <div class="bg-white rounded-2xl shadow-lg p-8">
+                    <h2 class="text-2xl font-bold text-due-primary mb-6">
+                        <i class="fas fa-briefcase text-due-secondary mr-2"></i>Công Việc Đã Hoàn Thành
+                    </h2>
+                    
+                    <div id="portfolioContainer" class="space-y-4">
+                        <!-- Completed jobs will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Skills & Quick Info -->
+            <div class="space-y-8">
+                <!-- Skills -->
+                <div class="bg-white rounded-2xl shadow-lg p-8">
+                    <h2 class="text-xl font-bold text-due-primary mb-6">
+                        <i class="fas fa-tools text-due-secondary mr-2"></i>Kỹ Năng
+                    </h2>
+                    <div id="skillsContainer" class="flex flex-wrap gap-2">
+                        <!-- Skills will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="bg-white rounded-2xl shadow-lg p-8">
+                    <h2 class="text-xl font-bold text-due-primary mb-6">
+                        <i class="fas fa-chart-line text-due-secondary mr-2"></i>Thống Kê
+                    </h2>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-due-background rounded-xl">
+                            <div class="flex items-center space-x-3">
+                                <div class="bg-due-primary/10 p-3 rounded-lg">
+                                    <i class="fas fa-check-circle text-due-primary text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800">Công việc hoàn thành</p>
+                                    <p class="text-sm text-gray-500">Thành công</p>
+                                </div>
+                            </div>
+                            <span id="completedJobs" class="text-2xl font-bold text-due-primary">0</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-4 bg-due-background rounded-xl">
+                            <div class="flex items-center space-x-3">
+                                <div class="bg-due-secondary/10 p-3 rounded-lg">
+                                    <i class="fas fa-star text-due-secondary text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800">Đánh giá trung bình</p>
+                                    <p class="text-sm text-gray-500">Chất lượng dịch vụ</p>
+                                </div>
+                            </div>
+                            <span id="avgRating" class="text-2xl font-bold text-due-secondary">0.0</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 bg-due-background rounded-xl">
+                            <div class="flex items-center space-x-3">
+                                <div class="bg-due-success/10 p-3 rounded-lg">
+                                    <i class="fas fa-calendar-check text-due-success text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800">Tham gia</p>
+                                    <p class="text-sm text-gray-500">Thời gian hoạt động</p>
+                                </div>
+                            </div>
+                            <span class="text-xl font-bold text-due-success">6 tháng</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trust Indicators -->
+                <div class="bg-gradient-to-br from-due-primary to-due-secondary rounded-2xl shadow-lg p-8 text-white">
+                    <h2 class="text-xl font-bold mb-4">
+                        <i class="fas fa-shield-alt mr-2"></i>Chứng Nhận Uy Tín
+                    </h2>
+                    <div class="space-y-3">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-check-circle text-2xl"></i>
+                            <span>Sinh viên đã xác thực</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-check-circle text-2xl"></i>
+                            <span>Số điện thoại đã xác minh</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-check-circle text-2xl"></i>
+                            <span>Email trường học</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-check-circle text-2xl"></i>
+                            <span>Hoàn thành 4+ công việc</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { users, jobs, reviews, jobHistory, formatPrice, formatDate, getStatusText } from './mock_data.js';
+
+        // Get user ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const userId = parseInt(urlParams.get('id')) || 1;
+
+        // Find user
+        const user = users.find(u => u.id === userId);
+
+        if (!user) {
+            alert('Không tìm thấy người dùng');
+            window.location.href = 'index.html';
+        }
+
+        // Load user profile
+        function loadProfile() {
+            document.getElementById('userAvatar').src = user.avatar;
+            document.getElementById('userName').textContent = user.full_name;
+            document.getElementById('userBio').textContent = user.bio;
+            document.getElementById('studentId').textContent = user.student_id;
+            document.getElementById('userEmail').textContent = user.email;
+            document.getElementById('userPhone').textContent = user.phone_number;
+            document.getElementById('overallRating').textContent = user.reputation_score.toFixed(1);
+            document.getElementById('totalReviews').textContent = user.total_reviews;
+            document.getElementById('avgRating').textContent = user.reputation_score.toFixed(1);
+
+            // Contact buttons
+            document.getElementById('zaloButton').href = `https://zalo.me/${user.zalo_number}`;
+            document.getElementById('facebookButton').href = user.facebook_link;
+
+            // Render stars
+            const starsContainer = document.getElementById('starRating');
+            const fullStars = Math.floor(user.reputation_score);
+            const hasHalfStar = user.reputation_score % 1 >= 0.5;
+            
+            let starsHTML = '';
+            for (let i = 0; i < 5; i++) {
+                if (i < fullStars) {
+                    starsHTML += '<i class="fas fa-star text-yellow-400"></i>';
+                } else if (i === fullStars && hasHalfStar) {
+                    starsHTML += '<i class="fas fa-star-half-alt text-yellow-400"></i>';
+                } else {
+                    starsHTML += '<i class="far fa-star text-yellow-400"></i>';
+                }
+            }
+            starsContainer.innerHTML = starsHTML;
+
+            // Get user's completed jobs
+            const completedJobs = jobHistory.filter(h => h.worker_id === userId && h.status === 'completed');
+            document.getElementById('completedJobs').textContent = completedJobs.length;
+
+            // Get unique skills from user's jobs
+            const userJobs = jobs.filter(j => j.user_id === userId);
+            const allSkills = userJobs.flatMap(j => j.skills);
+            const uniqueSkills = [...new Set(allSkills)].slice(0, 10);
+            
+            const skillsContainer = document.getElementById('skillsContainer');
+            skillsContainer.innerHTML = uniqueSkills.map(skill => `
+                <span class="bg-due-primary/10 text-due-primary px-4 py-2 rounded-full text-sm font-medium hover:bg-due-primary/20 transition cursor-pointer">
+                    #${skill}
+                </span>
+            `).join('');
+
+            // Load reviews
+            loadReviews();
+
+            // Load portfolio
+            loadPortfolio(completedJobs);
+        }
+
+        function loadReviews() {
+            const container = document.getElementById('reviewsContainer');
+            const userReviews = reviews.filter(r => r.worker_id === userId);
+
+            if (userReviews.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-comment-slash text-4xl mb-3"></i>
+                        <p>Chưa có đánh giá nào</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = userReviews.map(review => {
+                const reviewer = users.find(u => u.id === review.reviewer_id);
+                const job = jobs.find(j => j.id === review.job_id);
+                return `
+                    <div class="border-b border-gray-100 pb-6 last:border-0 last:pb-0">
+                        <div class="flex items-start space-x-4">
+                            <img src="${reviewer?.avatar}" alt="${reviewer?.full_name}" class="w-12 h-12 rounded-full object-cover">
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center space-x-2">
+                                        <h4 class="font-semibold text-gray-800">${reviewer?.full_name}</h4>
+                                        ${reviewer?.is_verified ? '<i class="fas fa-check-circle text-due-success"></i>' : ''}
+                                    </div>
+                                    <div class="flex items-center space-x-1 text-yellow-400">
+                                        ${Array(5).fill(0).map((_, i) => 
+                                            i < review.rating ? '<i class="fas fa-star"></i>' : '<i class="far fa-star"></i>'
+                                        ).join('')}
+                                    </div>
+                                </div>
+                                <p class="text-gray-700 mb-2">${review.comment}</p>
+                                <p class="text-sm text-gray-500">
+                                    <i class="fas fa-briefcase mr-1"></i>${job?.title || 'Công việc không xác định'}
+                                    <span class="mx-2">•</span>
+                                    ${formatDate(review.created_at)}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadPortfolio(completedJobs) {
+            const container = document.getElementById('portfolioContainer');
+
+            if (completedJobs.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-briefcase text-4xl mb-3"></i>
+                        <p>Chưa hoàn thành công việc nào</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = completedJobs.map(history => {
+                const job = jobs.find(j => j.id === history.job_id);
+                return `
+                    <div class="flex items-center space-x-4 p-4 bg-due-background rounded-xl card-hover">
+                        <div class="bg-due-success/10 p-3 rounded-lg">
+                            <i class="fas fa-check-circle text-due-success text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-800">${job?.title || 'Công việc không xác định'}</h4>
+                            <p class="text-sm text-gray-500">Hoàn thành ngày ${formatDate(history.completion_date)}</p>
+                        </div>
+                        <span class="text-lg font-bold text-due-success">${formatPrice(job?.price || 0)}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadProfile);
+    </script>
+</body>
+</html>

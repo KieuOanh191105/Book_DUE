@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi Tiết Công Việc - DUE Micro-Jobs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        due: {
+                            primary: '#005A9C',
+                            secondary: '#F37021',
+                            success: '#009639',
+                            background: '#F3F4F6',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .contact-card {
+            background: linear-gradient(135deg, #005A9C 0%, #004080 100%);
+        }
+        .btn-pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0, 150, 57, 0.4); }
+            50% { box-shadow: 0 0 0 15px rgba(0, 150, 57, 0); }
+        }
+    </style>
+</head>
+<body class="bg-due-background min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-graduation-cap text-due-primary text-2xl"></i>
+                    <a href="index.html" class="text-due-primary font-bold text-xl hover:opacity-80">DUE Micro-Jobs</a>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-gray-600 hover:text-due-secondary transition">Trang chủ</a>
+                    <a href="jobs.html" class="text-gray-600 hover:text-due-secondary transition">Tìm việc</a>
+                    <a href="dashboard.html" class="text-gray-600 hover:text-due-secondary transition">Dashboard</a>
+                    <a href="post.html" class="bg-due-secondary text-white px-6 py-2 rounded-full font-medium hover:bg-orange-600 transition shadow-lg">
+                        <i class="fas fa-plus mr-2"></i>Đăng tin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Main Content (Left 2/3) -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Job Header -->
+                <div class="bg-white rounded-2xl shadow-lg p-8">
+                    <!-- Status Badge -->
+                    <div class="mb-4">
+                        <span id="statusBadge" class="px-4 py-2 rounded-full text-sm font-semibold inline-flex items-center">
+                            <!-- Status will be loaded here -->
+                        </span>
+                    </div>
+
+                    <h1 id="jobTitle" class="text-3xl font-bold text-gray-800 mb-4"></h1>
+                    
+                    <!-- Job Meta -->
+                    <div class="flex flex-wrap items-center gap-4 mb-6 text-gray-600">
+                        <span class="flex items-center">
+                            <i class="fas fa-calendar-alt text-due-secondary mr-2"></i>
+                            <span id="deadline"></span>
+                        </span>
+                        <span class="flex items-center">
+                            <i class="fas fa-clock text-due-secondary mr-2"></i>
+                            <span id="postedDate"></span>
+                        </span>
+                        <span class="flex items-center">
+                            <i class="fas fa-folder text-due-secondary mr-2"></i>
+                            <span id="category"></span>
+                        </span>
+                    </div>
+
+                    <!-- Price -->
+                    <div class="bg-due-background rounded-xl p-6 mb-6">
+                        <p class="text-gray-600 mb-2">Mức lương</p>
+                        <div class="text-4xl font-bold text-due-success" id="price"></div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-8">
+                        <h2 class="text-xl font-bold text-due-primary mb-4">Mô tả công việc</h2>
+                        <p id="description" class="text-gray-700 leading-relaxed whitespace-pre-line"></p>
+                    </div>
+
+                    <!-- Skills -->
+                    <div class="mb-8">
+                        <h2 class="text-xl font-bold text-due-primary mb-4">Kỹ năng yêu cầu</h2>
+                        <div id="skillsContainer" class="flex flex-wrap gap-3">
+                            <!-- Skills will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Poster Info -->
+                <div class="bg-white rounded-2xl shadow-lg p-8">
+                    <h2 class="text-xl font-bold text-due-primary mb-6">
+                        <i class="fas fa-user-circle text-due-secondary mr-2"></i>Người đăng tin
+                    </h2>
+                    <div class="flex items-center space-x-4 mb-6">
+                        <img id="posterAvatar" src="" alt="Avatar" class="w-16 h-16 rounded-full object-cover">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-2">
+                                <h3 id="posterName" class="text-xl font-bold text-gray-800"></h3>
+                                <span id="posterVerified" class="hidden"></span>
+                            </div>
+                            <p id="posterBio" class="text-gray-600"></p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <a id="posterProfileLink" href="" class="text-due-primary hover:text-due-secondary font-medium transition">
+                            <i class="fas fa-user mr-1"></i>Xem hồ sơ
+                        </a>
+                        <span class="text-gray-400">•</span>
+                        <span class="flex items-center text-gray-600">
+                            <i class="fas fa-star text-yellow-400 mr-1"></i>
+                            <span id="posterRating"></span>
+                            <span class="ml-1">(<span id="posterReviewCount"></span> đánh giá)</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar (Right 1/3) -->
+            <div class="space-y-6">
+                <!-- Contact Card - MAIN CTA -->
+                <div id="contactCard" class="contact-card rounded-2xl shadow-xl p-8 text-white sticky top-24">
+                    <h2 class="text-2xl font-bold mb-2">Liên Hệ Ngay</h2>
+                    <p class="mb-6 opacity-90">Kết nối với người đăng để nhận việc</p>
+
+                    <!-- Zalo Button -->
+                    <a id="zaloButton" href="" target="_blank" 
+                        class="block w-full bg-white text-due-success py-4 rounded-xl font-bold text-lg hover:bg-gray-100 transition mb-4 shadow-lg btn-pulse">
+                        <i class="fas fa-phone mr-3 text-2xl"></i>
+                        <span>Gọi Zalo</span>
+                    </a>
+
+                    <!-- Facebook Button -->
+                    <a id="facebookButton" href="" target="_blank" 
+                        class="block w-full bg-blue-500 text-white py-4 rounded-xl font-bold text-lg hover:bg-blue-600 transition mb-6 shadow-lg">
+                        <i class="fab fa-facebook-messenger mr-3 text-2xl"></i>
+                        <span>Inbox Facebook</span>
+                    </a>
+
+                    <!-- Contact Info -->
+                    <div class="space-y-3 text-sm opacity-90">
+                        <p class="flex items-center">
+                            <i class="fas fa-phone mr-3 w-5"></i>
+                            <span id="contactPhone"></span>
+                        </p>
+                        <p class="flex items-center">
+                            <i class="fab fa-facebook mr-3 w-5"></i>
+                            <span>Liên hệ qua Facebook</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Closed Status Card (Hidden by default) -->
+                <div id="closedCard" class="hidden bg-gray-100 rounded-2xl shadow-lg p-8 sticky top-24">
+                    <div class="text-center">
+                        <i class="fas fa-times-circle text-6xl text-gray-400 mb-4"></i>
+                        <h2 class="text-2xl font-bold text-gray-700 mb-2">Công Việc Đã Đóng</h2>
+                        <p class="text-gray-600 mb-4">Công việc này đã tìm được người làm</p>
+                        <div class="bg-white rounded-xl p-4">
+                            <p class="text-sm text-gray-600">Trạng thái:</p>
+                            <p id="closedStatus" class="text-xl font-bold text-gray-700"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Safety Tips -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="font-bold text-due-primary mb-4">
+                        <i class="fas fa-shield-alt text-due-secondary mr-2"></i>Lưu Ý An Toàn
+                    </h3>
+                    <ul class="space-y-3 text-sm text-gray-700">
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-due-success mr-2 mt-1"></i>
+                            <span>Luôn giao dịch tại nơi công cộng hoặc trường học</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-due-success mr-2 mt-1"></i>
+                            <span>Kiểm tra hồ sơ và đánh giá trước khi liên hệ</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-due-success mr-2 mt-1"></i>
+                            <span>Không chuyển khoản trước khi nhận hàng hoặc dịch vụ</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-due-success mr-2 mt-1"></i>
+                            <span>Ghi nhận tất cả thông tin giao dịch</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Share -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="font-bold text-due-primary mb-4">
+                        <i class="fas fa-share-alt text-due-secondary mr-2"></i>Chia Sẻ
+                    </h3>
+                    <div class="flex gap-3">
+                        <a href="#" class="flex-1 bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition text-center">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="flex-1 bg-green-500 text-white py-3 rounded-lg hover:bg-green-600 transition text-center">
+                            <i class="fas fa-z"></i>
+                        </a>
+                        <button onclick="copyLink()" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg hover:bg-gray-300 transition">
+                            <i class="fas fa-link"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { jobs, users, formatPrice, formatDate, getStatusColor, getStatusText } from './mock_data.js';
+
+        // Get job ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const jobId = parseInt(urlParams.get('id'));
+
+        if (!jobId) {
+            alert('Không tìm thấy công việc');
+            window.location.href = 'jobs.html';
+        }
+
+        // Find job
+        const job = jobs.find(j => j.id === jobId);
+
+        if (!job) {
+            alert('Không tìm thấy công việc');
+            window.location.href = 'jobs.html';
+        }
+
+        // Find poster
+        const poster = users.find(u => u.id === job.user_id);
+
+        // Load job details
+        function loadJobDetail() {
+            // Status
+            const statusBadge = document.getElementById('statusBadge');
+            statusBadge.className = `px-4 py-2 rounded-full text-sm font-semibold inline-flex items-center ${getStatusColor(job.status)}`;
+            statusBadge.innerHTML = `
+                <i class="fas fa-info-circle mr-2"></i>${getStatusText(job.status)}
+            `;
+
+            // Job info
+            document.getElementById('jobTitle').textContent = job.title;
+            document.getElementById('deadline').textContent = `Hạn chót: ${formatDate(job.deadline)}`;
+            document.getElementById('postedDate').textContent = `Đăng ngày: ${formatDate(job.created_at)}`;
+            document.getElementById('category').textContent = job.category;
+            document.getElementById('price').textContent = formatPrice(job.price);
+            document.getElementById('description').textContent = job.description;
+
+            // Skills
+            const skillsContainer = document.getElementById('skillsContainer');
+            skillsContainer.innerHTML = job.skills.map(skill => `
+                <span class="bg-due-primary/10 text-due-primary px-4 py-2 rounded-full text-sm font-medium">
+                    #${skill}
+                </span>
+            `).join('');
+
+            // Poster info
+            document.getElementById('posterAvatar').src = poster?.avatar;
+            document.getElementById('posterName').textContent = poster?.full_name;
+            document.getElementById('posterBio').textContent = poster?.bio;
+            document.getElementById('posterRating').textContent = poster?.reputation_score || 'N/A';
+            document.getElementById('posterReviewCount').textContent = poster?.total_reviews || 0;
+            document.getElementById('posterProfileLink').href = `profile.html?id=${poster?.id}`;
+
+            if (poster?.is_verified) {
+                document.getElementById('posterVerified').className = 'bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full';
+                document.getElementById('posterVerified').innerHTML = '<i class="fas fa-check-circle mr-1"></i>Đã xác thực';
+                document.getElementById('posterVerified').classList.remove('hidden');
+            }
+
+            // Contact section based on status
+            const contactCard = document.getElementById('contactCard');
+            const closedCard = document.getElementById('closedCard');
+
+            if (job.status === 'closed' || job.status === 'completed') {
+                contactCard.classList.add('hidden');
+                closedCard.classList.remove('hidden');
+                document.getElementById('closedStatus').textContent = getStatusText(job.status);
+            } else {
+                // Contact buttons
+                document.getElementById('zaloButton').href = `https://zalo.me/${job.zalo_number}`;
+                document.getElementById('facebookButton').href = job.facebook_link;
+                document.getElementById('contactPhone').textContent = job.phone_number;
+            }
+
+            // Set page title
+            document.title = `${job.title} - DUE Micro-Jobs`;
+        }
+
+        // Copy link function
+        window.copyLink = function() {
+            const link = window.location.href;
+            navigator.clipboard.writeText(link).then(() => {
+                alert('Đã sao chép liên kết!');
+            });
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadJobDetail);
+    </script>
+</body>
+</html>
