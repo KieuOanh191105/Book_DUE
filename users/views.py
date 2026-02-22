@@ -1,128 +1,143 @@
 """
-Views for users app
+Views for Users App
 """
-from django.shortcuts import render, get_object_or_404, redirect
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth import login
+from django.contrib.auth.forms import AuthenticationForm
 from django.contrib import messages
-from django.db.models import Avg
+from django.urls import reverse_lazy
+from django.views.generic import CreateView, UpdateView
+from django.contrib.auth.models import User
 
-from jobs.models import Job, Review, JobHistory
-from .forms import UserRegistrationForm, UserProfileForm
+from .models import UserProfile
+from .forms import (
+    UserRegisterForm,
+    UserProfileForm,
+    UserUpdateForm,
+    ChangePasswordForm
+)
 
 
-def user_profile(request, user_id):
-    """
-    Xem hồ sơ người dùng
-    """
-    from django.contrib.auth.models import User
-    user = get_object_or_404(User, id=user_id)
+# ==================== REGISTER ====================
+class RegisterView(CreateView):
+    """Đăng ký tài khoản mới"""
+    model = User
+    form_class = UserRegisterForm
+    template_name = 'users/user_register.html'
+    success_url = reverse_lazy('user_login')
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(
+            self.request,
+            f'Chào mừng {self.object.username}! Đăng ký thành công.'
+        )
+        return response
+
+
+# ==================== LOGIN ====================
+def user_login(request):
+    """Đăng nhập"""
+    if request.method == 'POST':
+        form = AuthenticationForm(request, data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            login(request, user)
+            messages.success(request, f'Chào mừng trở lại, {user.username}!')
+
+            # Redirect sau khi login
+            next_url = request.GET.get('next', reverse_lazy('home'))
+            return redirect(next_url)
+        else:
+            messages.error(request, 'Tên đăng nhập hoặc mật khẩu không đúng!')
+    else:
+        form = AuthenticationForm()
+
+    return render(request, 'users/user_login.html', {'form': form})
+
+
+# ==================== LOGOUT ====================
+def user_logout(request):
+    """Đăng xuất"""
+    logout(request)
+    messages.info(request, 'Bạn đã đăng xuất!')
+    return redirect('home')
+
+
+# ==================== PROFILE ====================
+@login_required
+def user_profile(request, username=None):
+    """Hồ sơ người dùng"""
+    if username:
+        user = get_object_or_404(User, username=username)
+    else:
+        user = request.user
+
     profile = user.profile
+    books = user.books_for_sale.select_related('subject').all()[:6]
 
-    # Get user's posted jobs
-    posted_jobs = Job.objects.filter(user=user, status='open')[:6]
-
-    # Get user's completed jobs
-    completed_jobs = JobHistory.objects.filter(
-        worker=user,
-        status='completed'
-    ).select_related('job')
-
-    # Get reviews received by this user
-    reviews = Review.objects.filter(
-        worker=user
-    ).select_related('reviewer', 'job').order_by('-created_at')[:10]
-
-    # Get unique skills from user's jobs
-    all_skills = []
-    for job in Job.objects.filter(user=user):
-        all_skills.extend(job.get_skills_list())
-    unique_skills = list(set(all_skills))[:10]
+    # Lấy đánh giá
+    from ratings.models import Rating
+    ratings = Rating.objects.filter(seller=user).select_related(
+        'reviewer__profile', 'book'
+    ).order_by('-created_at')[:10]
 
     context = {
         'profile_user': user,
         'profile': profile,
-        'posted_jobs': posted_jobs,
-        'completed_jobs': completed_jobs,
-        'reviews': reviews,
-        'skills': unique_skills,
-        'page_title': f'Hồ sơ - {profile.full_name}',
+        'books': books,
+        'ratings': ratings,
     }
-    return render(request, 'users/profile.html', context)
+    return render(request, 'users/user_profile.html', context)
 
 
+# ==================== EDIT PROFILE ====================
 @login_required
-def profile_edit(request):
-    """
-    Chỉnh sửa hồ sơ cá nhân
-    """
-    profile = request.user.profile
-
+def edit_profile(request):
+    """Chỉnh sửa hồ sơ"""
     if request.method == 'POST':
-        form = UserProfileForm(request.POST, instance=profile)
-        if form.is_valid():
-            form.save()
+        user_form = UserUpdateForm(request.POST, instance=request.user)
+        profile_form = UserProfileForm(
+            request.POST,
+            request.FILES,
+            instance=request.user.profile
+        )
+
+        if user_form.is_valid() and profile_form.is_valid():
+            user_form.save()
+            profile_form.save()
             messages.success(request, 'Cập nhật hồ sơ thành công!')
-            return redirect('users:profile', user_id=request.user.id)
+            return redirect('user_profile')
     else:
-        form = UserProfileForm(instance=profile)
+        user_form = UserUpdateForm(instance=request.user)
+        profile_form = UserProfileForm(instance=request.user.profile)
 
     context = {
-        'form': form,
-        'page_title': 'Chỉnh sửa hồ sơ',
+        'user_form': user_form,
+        'profile_form': profile_form,
     }
-    return render(request, 'users/profile_edit.html', context)
+    return render(request, 'users/user_edit_profile.html', context)
 
 
-def register(request):
-    """
-    Đăng ký tài khoản mới
-    """
-    if request.method == 'POST':
-        form = UserRegistrationForm(request.POST)
-        if form.is_valid():
-            user = form.save()
-            login(request, user)
-            messages.success(request, 'Đăng ký thành công! Chào mừng bạn đến với DUE Micro-Jobs!')
-            return redirect('jobs:home')
-    else:
-        form = UserRegistrationForm()
-
-    context = {
-        'form': form,
-        'page_title': 'Đăng ký',
-    }
-    return render(request, 'users/register.html', context)
-
-
+# ==================== CHANGE PASSWORD ====================
 @login_required
-def dashboard(request):
-    """
-    Dashboard của người dùng
-    """
-    user = request.user
-    profile = user.profile
+def change_password(request):
+    """Đổi mật khẩu"""
+    if request.method == 'POST':
+        form = ChangePasswordForm(request.POST)
+        if form.is_valid():
+            old_password = form.cleaned_data.get('old_password')
+            new_password = form.cleaned_data.get('new_password')
 
-    # User's posted jobs
-    posted_jobs = Job.objects.filter(user=user).order_by('-created_at')
+            if request.user.check_password(old_password):
+                request.user.set_password(new_password)
+                request.user.save()
+                messages.success(request, 'Đổi mật khẩu thành công!')
+                return redirect('user_login')
+            else:
+                messages.error(request, 'Mật khẩu cũ không đúng!')
+    else:
+        form = ChangePasswordForm()
 
-    # User's job history
-    job_history = JobHistory.objects.filter(
-        worker=user
-    ).select_related('job').order_by('-completion_date')
-
-    # Reviews received
-    reviews_received = Review.objects.filter(worker=user).order_by('-created_at')[:5]
-
-    # Reviews given
-    reviews_given = Review.objects.filter(reviewer=user).order_by('-created_at')[:5]
-
-    context = {
-        'profile': profile,
-        'posted_jobs': posted_jobs,
-        'job_history': job_history,
-        'reviews_received': reviews_received,
-        'reviews_given': reviews_given,
-        'page_title': 'Dashboard',
-    }
-    return render(request, 'users/dashboard.html', context)
+    return render(request, 'users/user_change_password.html', {'form': form})

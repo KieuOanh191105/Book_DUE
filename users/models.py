@@ -1,93 +1,149 @@
 """
-Extended User model using Django's built-in User model
+Models for Users App
 """
 from django.db import models
 from django.contrib.auth.models import User
-from django.db.models import Avg
 
 
 class UserProfile(models.Model):
-    """Extended profile for User model"""
+    """Hồ sơ mở rộng của User"""
 
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile', verbose_name='Người dùng')
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='profile'
+    )
 
-    # Additional Information
-    full_name = models.CharField(max_length=255, verbose_name='Họ và tên')
-    phone_number = models.CharField(max_length=20, verbose_name='Số điện thoại')
-    facebook_link = models.URLField(max_length=500, verbose_name='Link Facebook')
-    zalo_number = models.CharField(max_length=20, verbose_name='Số Zalo')
-    student_id = models.CharField(max_length=50, blank=True, verbose_name='Mã sinh viên')
+    # Thông tin sinh viên
+    student_id = models.CharField(
+        max_length=50,
+        blank=True,
+        null=True,
+        unique=True,
+        verbose_name='Mã số sinh viên'
+    )
 
-    # Profile Details
-    avatar = models.URLField(max_length=500, blank=True, verbose_name='URL Avatar',
-                             help_text='URL đến ảnh đại diện')
-    bio = models.TextField(blank=True, verbose_name='Giới thiệu bản thân')
+    # Thông tin liên hệ (BẮT BUỘC)
+    phone_number = models.CharField(
+        max_length=20,
+        blank=False,
+        null=False,
+        verbose_name='Số điện thoại'
+    )
 
-    # Verification
-    is_verified = models.BooleanField(default=False, verbose_name='Đã xác thực',
-                                      help_text='Sinh viên đã xác thực')
+    # Link liên hệ (BẮT BUỘC)
+    facebook_link = models.URLField(
+        blank=False,
+        null=False,
+        verbose_name='Link Facebook'
+    )
+    zalo_link = models.URLField(
+        blank=True,
+        null=True,
+        verbose_name='Link Zalo'
+    )
 
-    # Reputation (computed from reviews)
-    reputation_score = models.FloatField(default=0.0, verbose_name='Điểm uy tín')
-    total_reviews = models.IntegerField(default=0, verbose_name='Tổng số đánh giá')
+    # Thông tin cá nhân
+    avatar = models.ImageField(
+        upload_to='avatars/%Y/%m/',
+        blank=True,
+        null=True,
+        verbose_name='Ảnh đại diện'
+    )
+    bio = models.TextField(
+        blank=True,
+        max_length=500,
+        verbose_name='Giới thiệu bản thân'
+    )
 
-    # Timestamps
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Ngày tạo')
+    # Địa chỉ
+    address = models.CharField(
+        max_length=300,
+        blank=True,
+        verbose_name='Địa chỉ gặp giao dịch'
+    )
+
+    # Thống kê
+    reputation_score = models.FloatField(
+        default=0.0,
+        verbose_name='Điểm uy tín'
+    )
+    total_reviews = models.PositiveIntegerField(
+        default=0,
+        verbose_name='Số lượt đánh giá'
+    )
+
+    # Metadata
+    is_verified = models.BooleanField(
+        default=False,
+        verbose_name='Đã xác minh'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         verbose_name = 'Hồ sơ người dùng'
         verbose_name_plural = 'Hồ sơ người dùng'
 
     def __str__(self):
-        return self.full_name
+        return f"Profile: {self.user.get_full_name() or self.user.username}"
+
+    @property
+    def average_rating(self):
+        """Điểm đánh giá trung bình"""
+        from ratings.models import Rating
+        ratings = Rating.objects.filter(seller=self.user)
+        if ratings.exists():
+            return sum(r.rating for r in ratings) / ratings.count()
+        return 0.0
 
     def update_reputation(self):
-        """Update reputation score from reviews"""
-        from jobs.models import Review
-
-        reviews = Review.objects.filter(worker=self.user)
-        self.total_reviews = reviews.count()
-
-        if reviews.exists():
-            avg_rating = reviews.aggregate(Avg('rating'))['rating__avg']
-            self.reputation_score = round(avg_rating, 1)
+        """Cập nhật điểm uy tín"""
+        from ratings.models import Rating
+        ratings = Rating.objects.filter(seller=self.user)
+        self.total_reviews = ratings.count()
+        if self.total_reviews > 0:
+            self.reputation_score = sum(r.rating for r in ratings) / self.total_reviews
         else:
             self.reputation_score = 0.0
-
         self.save()
 
     @property
-    def email(self):
-        """Get email from user"""
-        return self.user.email
+    def display_name(self):
+        """Tên hiển thị"""
+        if self.user.get_full_name():
+            return self.user.get_full_name()
+        return self.user.username
+
+    @property
+    def total_books_sold(self):
+        """Tổng số sách đã bán"""
+        return self.user.books_for_sale.filter(status='sold').count()
+
+    @property
+    def total_books_listed(self):
+        """Tổng số bài đăng"""
+        return self.user.books_for_sale.count()
 
 
-# Signal to create/update UserProfile when User is created/updated
+# Signal để tự động tạo UserProfile khi tạo User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
 
 @receiver(post_save, sender=User)
-def create_or_update_user_profile(sender, instance, created, **kwargs):
-    """Create or update UserProfile when User is saved"""
+def create_user_profile(sender, instance, created, **kwargs):
+    """
+    Tự động tạo UserProfile khi tạo User mới.
+    Lưu ý: UserProfile hiện có các field bắt buộc (phone, facebook, zalo)
+    nên signal này chỉ tạo profile rỗng. Form đăng ký sẽ chịu trách nhiệm
+    điền đầy đủ thông tin bắt buộc.
+    """
     if created:
-        # Create default profile for new user
+        # Tạo profile với các giá trị tạm nhiên (sẽ được update bởi form đăng ký)
         UserProfile.objects.create(
             user=instance,
-            full_name=instance.get_full_name() or instance.username,
-            email=instance.email,
             phone_number='',
             facebook_link='',
-            zalo_number='',
+            zalo_link=''
         )
-    else:
-        # Ensure profile exists
-        if not hasattr(instance, 'profile'):
-            UserProfile.objects.create(
-                user=instance,
-                full_name=instance.get_full_name() or instance.username,
-                email=instance.email,
-                phone_number='',
-                facebook_link='',
-                zalo_number='',
-            )
